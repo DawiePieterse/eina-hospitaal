@@ -1,5 +1,5 @@
 // Eina! Hospitaal - offline cache. Bump VERSION whenever index.html changes.
-const VERSION = 'eina-v3';
+const VERSION = 'eina-v4';
 const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

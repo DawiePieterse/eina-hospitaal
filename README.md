@@ -16,6 +16,7 @@
 - Masjiene wat breek en 'n instandhouer wat hulle regmaak
 - Noodgevalle, toilette, banke, plante en 'n koeldrankmasjien
 - Tik op 'n dokter om hom aan 'n kamer vas te pen; tik op 'n pasiënt om te sien waarheen hy volgende gaan
+- Getekende karakters en meubels: elke siekte en elke werk lyk anders
 
 ## Lêers
 | Lêer | Doel |
