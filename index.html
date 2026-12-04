@@ -39,11 +39,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;c
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
 #cv{display:block;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);touch-action:none}
 #toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);padding:6px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:18px;max-width:96%;overflow:hidden;text-overflow:ellipsis}
-#bar{display:flex;gap:8px;padding:8px 10px;background:var(--bar);overflow-x:auto}
-.grp{display:flex;gap:6px;padding-right:8px;border-right:2px solid rgba(255,255,255,.15);flex:none}
-.grp:last-child{border:0}
-.tb{background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:84px;padding:4px 8px;line-height:1.05;flex:none}
-.tb b{font-size:24px;line-height:1.1}.tb span{font-size:12px;white-space:nowrap}.tb i{font-style:normal;font-size:12px;color:#2a8a4a}
+#bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar)}
+.grp{display:contents}
+.tb{background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 2px;line-height:1.05;min-height:52px;overflow:hidden}
+.tb.tool{background:#dfe8ec}.tb.hire{background:#fff4e6}
+.tb b{font-size:21px;line-height:1.1}.tb span{font-size:11px;letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tb i{font-style:normal;font-size:12px;color:#2a8a4a}
 .tb.on{background:var(--sun);box-shadow:inset 0 0 0 3px #fff}
 .tb.off{opacity:.35;pointer-events:none}
 .tb.hire i{color:#b5541c}
@@ -729,11 +729,10 @@ function buildBar(){
   if(!on&&!res&&!G.L.start.includes(k))h+=`<button class="tb off"><b>🔒</b><span>${d.n}</span><i style="color:#677">later</i></button>`;
   else if(!on)h+=`<button class="tb off"><b>🧪</b><span>${d.n}</span><i style="color:#3aa6c9">navorsing</i></button>`;
   else h+=`<button class="tb" data-k="room" data-t="${k}" data-c="${d.c}"><b>${d.e}</b><span>${d.n}</span><i>R${fmt(d.c)}</i></button>`;}
- h+='</div><div class="grp">';
+ h+=`</div><div class="grp"><button class="tb tool" data-k="door"><b id="dIco">⬇️</b><span>Draai deur</span><i style="color:#677">kamers</i></button><button class="tb tool" data-k="sloop"><b>🧨</b><span>Sloop / Afdank</span><i style="color:#677">${easy?'vol terug':'half terug'}</i></button></div><div class="grp">`;
  for(const[k,d]of Object.entries(ITEMS))h+=`<button class="tb" data-k="item" data-t="${k}" data-c="${d.c}"><b>${d.e}</b><span>${d.n}</span><i>R${fmt(d.c)}</i></button>`;
  h+='</div><div class="grp">';
  for(const[k,d]of Object.entries(STAFF))h+=`<button class="tb hire" data-k="hire" data-t="${k}"><b>${d.e}</b><span>+ ${d.n}</span><i>huur</i></button>`;
- h+=`</div><div class="grp"><button class="tb" data-k="door"><b id="dIco">⬇️</b><span>Draai deur</span><i style="color:#677">kamers</i></button><button class="tb" data-k="sloop"><b>🧨</b><span>Sloop / Afdank</span><i style="color:#677">${easy?'vol terug':'half terug'}</i></button></div>`;
  $('bar').innerHTML=h;
  for(const b of $('bar').querySelectorAll('.tb[data-k]'))b.onclick=()=>barTap(b);
  $('dIco').textContent=['⬇️','➡️','⬆️','⬅️'][doorDir];
