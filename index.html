@@ -665,7 +665,8 @@ function draw(){
  const ag=[...G.pats.filter(p=>p.state!='emWait').map(p=>[p,1]),...G.staff.map(a=>[a,0])].sort((a,b)=>a[0].y-b[0].y);
  for(const[a,isP]of ag){
   const cx=(a.x+.5)*T,cy=(a.y+.5)*T-4,sit=isP&&a.bench&&a.state=='waiting'&&Math.round(a.x)==a.bench.x&&Math.round(a.y)==a.bench.y;
-  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(cx,cy+19,11,4.5,0,0,7);ctx.fill();
+  if(isP){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(cx,cy+19,11,4.5,0,0,7);ctx.fill();}
+  else{ctx.fillStyle='rgba(46,204,113,.5)';ctx.beginPath();ctx.ellipse(cx,cy+19,14,6,0,0,7);ctx.fill();ctx.strokeStyle='#1e9e57';ctx.lineWidth=2;ctx.stroke();}
   if(isP){
    if(a.em){ctx.strokeStyle=Math.sin(tm*8)>0?'#e8463a':'#ff9f95';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy+19,15,6.5,0,0,7);ctx.stroke();}
    const ill=a.mood<=0;

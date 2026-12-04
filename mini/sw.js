@@ -1,5 +1,5 @@
 // Eina! Mini - offline cache. Bump VERSION whenever index.html changes.
-const VERSION = 'eina-mini-v2';
+const VERSION = 'eina-mini-v3';
 const FILES = ['./', './index.html', './manifest.json', '../icons/icon-192.png', '../icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
