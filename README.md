@@ -10,23 +10,33 @@
 3. Die spel kry sy eie ikoon, speel volskerm en werk ook sonder internet.
 
 ## Wat in die spel is
-- 3 vlakke, *Maklik* en *Normaal*
-- Ontvangs → Spreekkamer → Diagnosekamer → behandelkamer
-- Navorsing om kamers oop te sluit, moeë personeel en 'n personeelkamer
-- Masjiene wat breek en 'n instandhouer wat hulle regmaak
-- Noodgevalle, toilette, banke, plante en 'n koeldrankmasjien
-- Tik op 'n dokter om hom aan 'n kamer vas te pen; tik op 'n pasiënt om te sien waarheen hy volgende gaan
-- Getekende karakters en meubels: elke siekte en elke werk lyk anders
+- **12 vlakke**, van *Eerste Dag* (met 'n stap-vir-stap tutoriaal) tot *Kampioen*, op *Maklik* of *Normaal*
+- **Spelers:** elke kleinkind kry sy eie profiel met sterre, trofeë en 'n gestoorde spel
+- **Stoor outomaties:** maak die app toe en tik later *Gaan voort*
+- Ontvangs → Spreekkamer → Diagnosekamer → behandelkamer; 8 snaakse siektes en 10 soorte kamers, insluitend 'n **Saal** met twee beddens en 'n **Klaskamer**
+- **📐 Groot kamers** werk vinniger; **✋ Skuif kamer** en **↩️ Ontdoen**
+- Personeel word moeg, ongelukkig (💬 vra 'n verhoging), leer in die klaskamer en word **bevorder**
+- **Seisoene:** in die winter kom 'n griepepidemie en verpleegsters ent besmette pasiënte in 💉
+- Pasiënte wat te lank wag, word te siek en word 🚑 oorgeplaas
+- Noodgevalle, masjiene wat breek, toilette, banke, plante en 'n koeldrankmasjien
+- Pasiënte praat in spraakborrels; 'n hospitaalstem roep personeel (as die toestel 'n Afrikaanse of Nederlandse stem het)
+- Agtergrondmusiek, dag en nag, karakters wat links en regs draai, kamers wat opgebou word
+- 'n **Uitslagskerm** met 'n grafiek en die beste dag, en **14 trofeë**
 
 ## Lêers
 | Lêer | Doel |
 |---|---|
-| `index.html` | Die hele spel (HTML, CSS en JavaScript in een lêer) |
+| `index.html` | Die iPad-skerm (uitleg en style) |
+| `mini/index.html` | Die iPhone-skerm |
+| `js/data.js` | Kamers, siektes, vlakke, trofeë en berging |
+| `js/core.js` | Die simulasie: bou, pasiënte, personeel, stoor |
+| `js/draw.js` | Al die grafika |
+| `js/ui.js` | Knoppies, kieslyste, tutoriaal, klank en stem |
 | `manifest.json` | Naam, ikoon en volskerm-instellings vir die tuisskerm |
 | `sw.js` | Service worker sodat die spel offline werk |
 | `icons/` | Tuisskerm-ikone |
 
-Verander `VERSION` in `sw.js` elke keer as `index.html` verander, sodat die iPad die nuwe weergawe kry.
+Verander `VERSION` in `sw.js` en `mini/sw.js` elke keer as die spel verander, sodat die iPad die nuwe weergawe kry.
 
 Geïnspireer deur die klassieke hospitaal-bestuurspeletjies; alle name, siektes en kuns is oorspronklik.
 
