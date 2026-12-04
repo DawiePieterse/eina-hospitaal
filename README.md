@@ -19,7 +19,7 @@
 - **Seisoene:** in die winter kom 'n griepepidemie en verpleegsters ent besmette pasiënte in 💉
 - Pasiënte wat te lank wag, word te siek en word 🚑 oorgeplaas
 - Noodgevalle, masjiene wat breek, toilette, banke, plante en 'n koeldrankmasjien
-- Pasiënte praat in spraakborrels; 'n hospitaalstem roep personeel (as die toestel 'n Afrikaanse of Nederlandse stem het)
+- Pasiënte praat in spraakborrels; 'n Engelse hospitaalstem roep personeel oor die luidspreker
 - Agtergrondmusiek, karakters wat links en regs draai, kamers wat opgebou word
 - 'n **Uitslagskerm** met 'n grafiek en die beste dag, en **14 trofeë**
 

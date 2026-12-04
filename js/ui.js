@@ -26,7 +26,7 @@ function musicTick(){
 }
 setInterval(musicTick,150);
 let voice=null,lastSpeak=0;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^af/i.test(v.lang))||vs.find(v=>/^nl/i.test(v.lang))||null;}catch(e){}}
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^en-ZA/i.test(v.lang))||vs.find(v=>/^en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}catch(e){}
 function speak(txt){
  if(!SET.voice||!SET.sound||!running)return;const n=performance.now();if(n-lastSpeak<6500)return;lastSpeak=n;sfx('chime');
@@ -227,7 +227,7 @@ function show(html,btns){
  for(const el of $('card').querySelectorAll('.big'))el.onclick=()=>{audio();btns[+el.dataset.i][1]();};
 }
 function start(){$('ov').style.display='none';running=true;setSpeed(1);fit();buildBar();placePanel();hud();}
-function go(li){clearSave();newGame(li);start();toast('Vlak '+(li+1)+': '+LEVELS[li].n);announce('hallo','Welkom by Eina Hospitaal!',1);}
+function go(li){clearSave();newGame(li);start();toast('Vlak '+(li+1)+': '+LEVELS[li].n);announce('hallo','Welcome to Eina Hospital!',1);}
 function continueGame(){const s=loadSave();if(!s)return menu();restore(s);start();toast('Welkom terug! Vlak '+(G.li+1)+', dag '+(G.day+1));}
 function starsOf(i){return PD?(PD.prog[i+(easy?'m':'n')]||0):0}
 function menu(){
@@ -247,7 +247,7 @@ function menu(){
  $('dE').onclick=()=>{easy=true;menu()};$('dN').onclick=()=>{easy=false;menu()};
  $('mTro').onclick=trophies;$('mHow').onclick=howTo;
  $('mMus').onclick=()=>{audio();SET.music=!SET.music;store.set('eina-settings',SET);menu()};
- $('mVoi').onclick=()=>{audio();SET.voice=!SET.voice;store.set('eina-settings',SET);if(SET.voice){const r0=running;running=true;lastSpeak=0;speak('Hallo! Ek is die hospitaalstem.');running=r0;}menu()};
+ $('mVoi').onclick=()=>{audio();SET.voice=!SET.voice;store.set('eina-settings',SET);if(SET.voice){const r0=running;running=true;lastSpeak=0;speak('Hello! I am the hospital announcer.');running=r0;}menu()};
  for(const b of $('card').querySelectorAll('.lv[data-l]'))b.onclick=()=>{audio();const li=+b.dataset.l;if(sv&&!confirmNew(li))return;go(li)};
 }
 let pendingNew=null;

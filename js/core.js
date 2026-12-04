@@ -218,7 +218,7 @@ function transfer(p){
 function done(s,p){
  s.cs=s.cs.filter(x=>x!==p);const r=s.owner,rd=s.kind=='room'?ROOMS[r.type]:null;
  if(s.st)gainXp(s.st,1);
- if(rd&&rd.m){r.wear++;if(r.wear>=10&&!r.broken){r.broken=true;toast('💥 Die '+rd.n+' is stukkend! Die Instandhouer moet dit regmaak.');sfx('angry');announce('brk'+r.id,'Instandhouer na die '+rd.n+', asseblief!',30);}}
+ if(rd&&rd.m){r.wear++;if(r.wear>=10&&!r.broken){r.broken=true;toast('💥 Die '+rd.n+' is stukkend! Die Instandhouer moet dit regmaak.');sfx('angry');announce('brk'+r.id,'Handyman to the '+EN_ROOM[r.type]+', please!',30);}}
  if(s.kind=='desk'){p.need='gp';sfx('ding');seek(p);return;}
  if(r.type=='gp'||r.type=='diag'){
   G.money+=rd.fee;fl(p.x,p.y,'+R'+rd.fee,'#2a8a4a');
@@ -247,7 +247,7 @@ function startEm(){
  const n=3+(R()*3|0),need=Math.max(2,n-1);
  G.em={ail,n,need,done:0,t:easy?150:110};
  for(let i=0;i<n;i++){const p=newPat(ail);p.em=true;p.dx=100;p.need=AIL[ail].r;p.x=EX+(i%3-1)*.3;p.spawnD=i*.8;p.state='emWait';}
- toast('🚨 Noodgeval! '+n+' pasiënte met '+AIL[ail].n+'. Genees '+need+' betyds!');sfx('alarm');announce('em','Noodgeval! Noodgeval! Pasiënte kom aan by die ingang.',5);
+ toast('🚨 Noodgeval! '+n+' pasiënte met '+AIL[ail].n+'. Genees '+need+' betyds!');sfx('alarm');announce('em','Emergency! Emergency! Patients arriving at the entrance.',5);
 }
 function endEm(ok){
  const e=G.em;G.em=null;G.emT=G.L.em[0]+R()*(G.L.em[1]-G.L.em[0]);
@@ -259,7 +259,7 @@ function endEm(ok){
 function startEpi(){
  G.epiLeft--;G.epi={t:easy?100:80,sick:0,inf:0};
  toast('🦠 Griepepidemie! Besmette pasiënte het \'n groen gloed. Verpleegsters ent hulle in 💉 voor hulle siek word.');sfx('alarm');
- announce('epi','Aandag, aandag! Daar is \'n griepepidemie. Verpleegsters, begin inent!',5);
+ announce('epi','Attention please! There is a flu epidemic. Nurses, start vaccinating!',5);
 }
 function infectNow(p){
  p.inf=0;if(p.vac||p.mood)return;G.epi&&G.epi.sick++;
@@ -300,7 +300,7 @@ function tick(dt){
    if(best&&pathTo(best,ss[0],ss[1])){best.trainRoom=null;best.job=s;best.state='toJob';s.st=best;}
   }
   let here=s.st&&s.st.state=='work';
-  if(!nav&&want&&!here){s.noT+=dt;if(s.noT>7&&isR){const nm=STAFF[s.need].n;announce('need'+r.id,nm+' na die '+ROOMS[r.type].n+', asseblief!',45);}}else s.noT=0;
+  if(!nav&&want&&!here){s.noT+=dt;if(s.noT>7&&isR){announce('need'+r.id,EN_STAFF[s.need]+' to the '+EN_ROOM[r.type]+', please!',45);}}else s.noT=0;
   if(nav){if(here){if(want){G.rp+=dt*spd(s.st)*(easy?1.5:1)*(r.big?1.3:1);gainXp(s.st,dt*.03);if(G.rp>=RCOST){G.rp=0;const k=G.resQ.shift();G.avail.add(k);buildBar();toast('🧪 Navorsing klaar: '+ROOMS[k].e+' '+ROOMS[k].n+' kan nou gebou word!');sfx('win');if(!G.resQ.length)award('navorser');}}else if(s.st.pin!==r)freeStaff(s);}continue;}
   if(s.st&&!s.q.length&&!s.cs.length){s.idle+=dt;if(s.idle>8&&s.need!='recep'&&s.st.pin!==r)freeStaff(s);}else s.idle=0;
   here=s.st&&s.st.state=='work';
@@ -399,7 +399,7 @@ function tick(dt){
  for(const r of G.rooms)if(r.broken&&R()<dt*5)smoke((r.x+.6+R()*(r.w-1.2))*T,(r.y+.8)*T);
  for(const a of G.staff)if(a.state=='sweep'&&R()<dt*8)G.parts.push({x:(a.x+.5)*T+12,y:(a.y+.5)*T+10,vx:(R()-.5)*30,vy:-15,g:0,life:.6,col:'rgba(160,140,110,.5)',sz:2.5,grow:4});
  for(const f of G.floats){f.t-=dt;f.y-=dt*.8;}G.floats=G.floats.filter(f=>f.t>0);
- if(G.litter.length>6&&!hs('handy'))announce('mors','Moet asseblief nie op die vloer mors nie!',60);
+ if(G.litter.length>6&&!hs('handy'))announce('mors','Please do not litter on the floor!',60);
  G.secT+=dt;if(G.secT>=1){G.secT=0;check();}
 }
 function check(){

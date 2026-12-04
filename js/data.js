@@ -42,6 +42,8 @@ const ITEMS={
  drink:{n:'Koeldrank',e:'🥤',c:600},
  toilet:{n:'Toilet',e:'🚽',c:300}
 };
+const EN_ROOM={gp:'Consulting Room',diag:'Diagnosis Room',apt:'Pharmacy',lug:'Air Room',kop:'Head Room',gips:'Plaster Room',saal:'Ward',pers:'Staff Room',nav:'Research Room',klas:'Classroom'};
+const EN_STAFF={doc:'Doctor',nurse:'Nurse',recep:'Receptionist',handy:'Handyman'};
 const JUNK=['🥫','📰','🍌','🧃'];
 const SEASONS=[['☀️','Somer'],['🍂','Herfs'],['❄️','Winter'],['🌸','Lente']];
 
