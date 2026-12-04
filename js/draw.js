@@ -257,7 +257,7 @@ function draw(){
  }
  for(const p of G.parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life));ctx.fillStyle=p.col;if(p.sq){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.x*.1);ctx.fillRect(-p.sz,-p.sz/2,p.sz*2,p.sz);ctx.restore();}else{ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();}}
  ctx.globalAlpha=1;
- const dk=nightT();if(dk>0)nightLayer(dk);
+
  for(const r of G.rooms){const X=r.x*T,Y=r.y*T;if(r.svc&&r.type!='nav'&&!(r.bt>0))badge(r.svc,X+r.w*T-6,r.d==2?Y+18:Y+r.h*T-18);}
  for(const it of G.items)if(it.svc)badge(it.svc,it.x*T+T+30,it.y*T+T/2);
  const g=ctx.createRadialGradient(W*T/2,H*T/2,Math.min(W,H)*T*.45,W*T/2,H*T/2,Math.max(W,H)*T*.62);g.addColorStop(0,'rgba(10,30,40,0)');g.addColorStop(1,'rgba(10,30,40,.22)');ctx.fillStyle=g;ctx.fillRect(0,0,W*T,H*T);

@@ -20,7 +20,7 @@
 - Pasiënte wat te lank wag, word te siek en word 🚑 oorgeplaas
 - Noodgevalle, masjiene wat breek, toilette, banke, plante en 'n koeldrankmasjien
 - Pasiënte praat in spraakborrels; 'n hospitaalstem roep personeel (as die toestel 'n Afrikaanse of Nederlandse stem het)
-- Agtergrondmusiek, dag en nag, karakters wat links en regs draai, kamers wat opgebou word
+- Agtergrondmusiek, karakters wat links en regs draai, kamers wat opgebou word
 - 'n **Uitslagskerm** met 'n grafiek en die beste dag, en **14 trofeë**
 
 ## Lêers
