@@ -29,3 +29,7 @@
 Verander `VERSION` in `sw.js` elke keer as `index.html` verander, sodat die iPad die nuwe weergawe kry.
 
 Geïnspireer deur die klassieke hospitaal-bestuurspeletjies; alle name, siektes en kuns is oorspronklik.
+
+## Eina! Mini (iPhone)
+'n Kleiner weergawe vir die iPhone, regop gehou: **https://dawiepieterse.github.io/eina-hospitaal/mini/**
+Installeer dit op dieselfde manier: Safari → Deel → Voeg by tuisskerm. Tik weer op die oop oortjie onder om die knoppies weg te steek vir 'n groter kaart.
