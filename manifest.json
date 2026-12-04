@@ -1,0 +1,17 @@
+{
+  "name": "Eina! Hospitaal",
+  "short_name": "Eina!",
+  "description": "Bestuur jou eie hospitaal: bou kamers, huur personeel en genees snaakse siektes.",
+  "lang": "af",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#16313d",
+  "theme_color": "#1f4456",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
