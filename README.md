@@ -10,10 +10,12 @@
 3. Die spel kry sy eie ikoon, speel volskerm en werk ook sonder internet.
 
 ## Wat in die spel is
-- **12 vlakke**, van *Eerste Dag* (met 'n stap-vir-stap tutoriaal) tot *Kampioen*, op *Maklik* of *Normaal*
+- **20 vlakke**, van *Eerste Dag* (met 'n stap-vir-stap tutoriaal) tot *Groot Finale*, op *Maklik* of *Normaal*
+- **Uitdagings:** 🎩 VIP-besoeke, 🌋 aardbewings, 🐭 muise om te vang en ⏰ vlakke met 'n dag-limiet
+- **🎄 Kersfees:** slingers, liggies, Kersbome, Kersmusiek, geskenke om oop te maak en 'n besoek van Kersvader (aan in Desember, of skakel dit in die kieslys)
 - **Spelers:** elke kleinkind kry sy eie profiel met sterre, trofeë en 'n gestoorde spel
 - **Stoor outomaties:** maak die app toe en tik later *Gaan voort*
-- Ontvangs → Spreekkamer → Diagnosekamer → behandelkamer; 8 snaakse siektes en 10 soorte kamers, insluitend 'n **Saal** met twee beddens en 'n **Klaskamer**
+- Ontvangs → Spreekkamer → Diagnosekamer → behandelkamer; 14 snaakse siektes en 12 soorte kamers, insluitend 'n **Saal** met twee beddens en 'n **Klaskamer**
 - **📐 Groot kamers** werk vinniger; **✋ Skuif kamer** en **↩️ Ontdoen**
 - Personeel word moeg, ongelukkig (💬 vra 'n verhoging), leer in die klaskamer en word **bevorder**
 - **Seisoene:** in die winter kom 'n griepepidemie en verpleegsters ent besmette pasiënte in 💉
@@ -21,7 +23,7 @@
 - Noodgevalle, masjiene wat breek, toilette, banke, plante en 'n koeldrankmasjien
 - Pasiënte praat in spraakborrels; 'n Engelse hospitaalstem roep personeel oor die luidspreker
 - Agtergrondmusiek, karakters wat links en regs draai, kamers wat opgebou word
-- 'n **Uitslagskerm** met 'n grafiek en die beste dag, en **14 trofeë**
+- 'n **Uitslagskerm** met 'n grafiek en die beste dag, en **19 trofeë**
 
 ## Lêers
 | Lêer | Doel |

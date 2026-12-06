@@ -14,11 +14,21 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 const MUS={next:0,step:0,gain:null};
 const CHORDS=[[0,4,7],[9,12,16],[5,9,12],[7,11,14],[0,4,7],[9,12,16],[2,5,9],[7,11,14]];
 function note(m,t,d,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=mtof(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+d+.05)}
+const JB=(()=>{const C=72,D=74,E=76,F=77,G5=79,a=[[E,2],[E,2],[E,4],[E,2],[E,2],[E,4],[E,2],[G5,2],[C,3],[D,1],[E,8]];
+ return [...a,[F,2],[F,2],[F,3],[F,1],[F,2],[E,2],[E,2],[E,1],[E,1],[E,2],[D,2],[D,2],[E,2],[D,4],[G5,4],...a,[F,2],[F,2],[F,2],[F,2],[F,2],[E,2],[E,2],[E,1],[E,1],[G5,2],[G5,2],[F,2],[D,2],[C,8]]})();
+const JBB=[0,0,0,0,5,0,7,7,0,0,0,0,5,0,7,0];let jbI=0,jbLeft=0,noiseBuf=null;
+function bell(t){try{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);}
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;f.type='highpass';f.frequency.value=6000;g.gain.value=.25;src.connect(f).connect(g).connect(MUS.gain);src.start(t);}catch(e){}}
+function jingleStep(t,e8){const st=MUS.step;
+ if(jbLeft<=0){const n=JB[jbI%JB.length];note(n[0],t,e8*n[1]*.95,'square',.07);note(n[0],t,e8*n[1]*.95,'triangle',.16);jbLeft=n[1];jbI++;}
+ jbLeft--;const bar=(st/8|0)%16,root=48+JBB[bar];if(st%4==0)note(root,t,e8*3,'triangle',.45);if(st%4==2)for(const k of[4,7])note(root+12+k-(JBB[bar]==7&&k==4?1:0),t,e8*1.5,'sine',.1);
+ if(st%2==0)bell(t);}
 function musicTick(){
  if(!ac||!SET.music||!SET.sound||!running||paused)return;
  try{if(!MUS.gain){MUS.gain=ac.createGain();MUS.gain.gain.value=.05;MUS.gain.connect(ac.destination);}
   const e8=60/104/2;if(MUS.next<ac.currentTime)MUS.next=ac.currentTime+.05;
   while(MUS.next<ac.currentTime+.5){const st=MUS.step%64,ch=CHORDS[(st/8|0)%8],t=MUS.next;
+   if(xmasOn()){jingleStep(t,e8*.85);MUS.next+=e8*.85;MUS.step++;continue;}
    if(st%4==0)note(48+ch[0],t,e8*3.5,'triangle',.5);
    if(st%8==0)for(const n of ch)note(60+n,t,e8*7,'sine',.12);
    if(st%2==0||R()<.35){const mel=[72,74,76,79,81,84],pref=ch.map(n=>72+n%12);note(R()<.6?pick(pref):pick(mel),t,e8*1.6,'triangle',.18);}
@@ -44,6 +54,9 @@ function hint(){
  if(!hs('recep'))return "Huur 'n 💁‍♀️ Ontvangsdame vir die toonbank.";
  if(!has('gp'))return "Bou 'n 🩺 Spreekkamer: die dokter vind uit wat skort.";
  if(!hs('doc'))return "Huur 'n 🧑‍⚕️ Dokter.";
+ if(G.mice.length)return '🐭 Muise! Tik op hulle om hulle te vang (R50 elk).';
+ if(G.gifts.length)return '🎁 Daar is \'n Kersgeskenk! Tik daarop om dit oop te maak.';
+ if(G.vipA)return G.vipA.santa?'🎅 Kersvader kyk rond: hou die vloer skoon en die toue kort!':'🎩 Die VIP kyk rond: hou die vloer skoon, masjiene heel en toue kort!';
  const brk=G.rooms.find(r=>r.broken);if(brk&&!hs('handy'))return "💥 Die "+ROOMS[brk.type].n+" is stukkend. Huur 'n 🧑‍🔧 Instandhouer!";
  if(G.epi&&!hs('nurse'))return "🦠 Epidemie! Huur 'n 👩‍⚕️ verpleegster om pasiënte in te ent.";
  const lost=G.pats.find(p=>p.state=='lost'&&p.need!='desk');
@@ -55,7 +68,7 @@ function hint(){
  if(!hasItem('bench'))return "Sit 🪑 banke neer: pasiënte wat sit, word nie so gou kwaad nie.";
  if(!hasItem('toilet')&&G.time>40)return "Pasiënte moet toilet toe gaan! Sit 'n 🚽 toilet neer.";
  if(G.avail.has('klas')&&!has('klas')&&G.time>90)return "🎓 Bou 'n Klaskamer: personeel leer daar en word bevorder.";
- const g=G.L.g;return `Doel: genees ${g.cure} · reputasie ${g.rep}+`+(g.cash?` · R${fmt(g.cash)} in die bank`:'');
+ const g=G.L.g;return `Doel: genees ${g.cure} · reputasie ${g.rep}+`+(g.cash?` · R${fmt(g.cash)} in die bank`:'')+(G.L.days?` · voor dag ${G.L.days}`:'');
 }
 const TUT=[
  {t:"Welkom! Tik onder op 🛎️ Ontvangs.",el:()=>tbtn('item','desk'),ok:()=>tool&&tool.t=='desk'||hasItem('desk')},
@@ -82,25 +95,26 @@ function tutUpdate(){
 /* ---------- HUD ---------- */
 function hud(){
  $('hMoney').textContent='💰 R'+fmt(G.money);$('hMoney').style.color=G.money<0?'#ff8a80':'';
- $('hDay').textContent='📅 Dag '+(Math.floor(G.time/DAY)+1);
+ $('hDay').textContent='📅 Dag '+(Math.floor(G.time/DAY)+1)+(G.L.days?'/'+G.L.days:'');$('hDay').style.color=G.L.days&&G.L.days-G.day<=3?'#ff8a80':'';
  const se=SEASONS[seasonIdx()];$('hSea').textContent=se[0]+(CFG.mini?'':' '+se[1]);
  $('hCure').textContent='✅ '+G.cured+'/'+G.L.g.cure;
  $('repb').style.width=G.rep+'%';$('repb').style.background=G.rep>=G.L.g.rep?'#3cb371':'#ffc93c';
  const hr=$('hRes');if(G.resQ.length&&G.rooms.some(r=>r.type=='nav')){hr.style.display='';hr.textContent='🧪 '+ROOMS[G.resQ[0]].sn+' '+Math.floor(G.rp/RCOST*100)+'%';}else hr.style.display='none';
  const he=$('hEm');if(G.em){he.style.display='';he.textContent='🚨 '+AIL[G.em.ail].e+' '+G.em.done+'/'+G.em.need+' · '+Math.ceil(G.em.t)+'s';}
- else if(G.epi){he.style.display='';he.textContent='🦠 Epidemie · '+Math.ceil(G.epi.t)+'s';}else he.style.display='none';
+ else if(G.epi){he.style.display='';he.textContent='🦠 Epidemie · '+Math.ceil(G.epi.t)+'s';}
+ else if(G.vipA){he.style.display='';he.textContent=G.vipA.santa?'🎅 Kersvader besoek':'🎩 VIP-besoek';}else he.style.display='none';
  $('hint').textContent=hint();placePanel();tutUpdate();
  for(const b of document.querySelectorAll('.tb[data-c]'))b.style.opacity=G.money<+b.dataset.c?.55:'';
 }
 
 /* ---------- gereedskapbalk ---------- */
-function roomBtn(k,d){const on=G.avail.has(k),res=G.resQ.includes(k),nm=CFG.mini?d.sn:d.n;
+function roomBtn(k,d){const on=G.avail.has(k),res=G.resQ.includes(k),nm=CFG.mini||innerWidth<1150?d.sn:d.n;
  if(!on&&!res)return`<button class="tb off"><b>🔒</b><span>${nm}</span><i style="color:#677">later</i></button>`;
  if(!on)return`<button class="tb off"><b>🧪</b><span>${nm}</span><i style="color:#3aa6c9">navorsing</i></button>`;
  return`<button class="tb" data-k="room" data-t="${k}" data-c="${d.c}"><b>${d.e}</b><span>${nm}</span><i>R${fmt(d.c)}</i></button>`}
 function buildBar(){
  const rooms=Object.entries(ROOMS).map(([k,d])=>roomBtn(k,d)).join('');
- const items=Object.entries(ITEMS).map(([k,d])=>`<button class="tb" data-k="item" data-t="${k}" data-c="${d.c}"><b>${d.e}</b><span>${d.n}</span><i>R${fmt(d.c)}</i></button>`).join('');
+ const items=Object.entries(ITEMS).filter(([k,d])=>!d.xmas||xmasOn()).map(([k,d])=>`<button class="tb" data-k="item" data-t="${k}" data-c="${d.c}"><b>${d.e}</b><span>${d.n}</span><i>R${fmt(d.c)}</i></button>`).join('');
  const staff=Object.entries(STAFF).map(([k,d])=>`<button class="tb hire" data-k="hire" data-t="${k}"><b>${d.e}</b><span>+ ${k=='recep'?'Ontvangster':d.n}</span><i>huur</i></button>`).join('');
  const tools=`<button class="tb tool" data-k="sloop"><b>🧨</b><span>Sloop</span><i style="color:#677">${easy?'vol terug':'half terug'}</i></button><button class="tb tool" data-k="move"><b>✋</b><span>Skuif kamer</span><i style="color:#677">gratis</i></button><button class="tb tool" data-k="undo"><b>↩️</b><span>Ontdoen</span><i style="color:#677">geld terug</i></button>`;
  if(CFG.mini){
@@ -108,7 +122,7 @@ function buildBar(){
   $('bar').innerHTML=gs.map((g,i)=>`<div class="grp" data-g="${i}" style="display:${i==CAT?'grid':'none'}">${g}</div>`).join('')+
    `<div id="tabs">${tabs.map((t,i)=>`<button class="tab${i==CAT?' on':''}" data-g="${i}">${t[0]}<span>${t[1]}</span></button>`).join('')}</div>`;
   for(const b of $('bar').querySelectorAll('.tab'))b.onclick=()=>{const g=+b.dataset.g;CAT=CAT==g?-1:g;buildBar();fit();};
- }else $('bar').innerHTML=`<div class="brow" style="--n:10">${rooms}</div><div class="brow" style="--n:12">${items}${staff}${tools}</div>`;
+ }else{const ni=Object.values(ITEMS).filter(d=>!d.xmas||xmasOn()).length;$('bar').innerHTML=`<div class="brow" style="--n:${Object.keys(ROOMS).length}">${rooms}</div><div class="brow" style="--n:${ni+7}">${items}${staff}${tools}</div>`;}
  for(const b of $('bar').querySelectorAll('.tb[data-k]'))b.onclick=()=>barTap(b);
  markTool();
 }
@@ -161,6 +175,8 @@ cv.addEventListener('pointerdown',e=>{
   if(tool.k=='sloop'){demolish(t.x,t.y,t.px,t.py);return;}
   if(tool.k=='move'){const u=tl(t.x,t.y);if(u&&u.room&&!(u.room.bt>0))startMove(u.room);else bad("Tik op 'n kamer om dit te skuif");return;}
  }
+ const gf=G.gifts.find(g=>Math.abs(g.x-t.px)<.8&&Math.abs(g.y-t.py)<.8);if(gf)return openGift(gf);
+ const ms=G.mice.find(m=>Math.hypot(m.x-t.px,m.y-t.py)<.9);if(ms){if(ms.tg){ms.tg.mouse=null;ms.tg.state='idle';ms.tg.path=[];}return catchMouse(ms);}
  const l=G.litter.find(l=>Math.abs(l.x-t.px)<.7&&Math.abs(l.y-t.py)<.7);
  if(l){if(l.tg){l.tg.lit=null;l.tg.state='idle';l.tg.path=[];}G.litter.splice(G.litter.indexOf(l),1);fl(l.x,l.y,'✨','#fff');sfx('pop');return;}
  const s=G.staff.find(a=>Math.hypot(a.x-t.px,a.y-t.py)<.6);
@@ -235,17 +251,18 @@ function menu(){
  if(!PD)return profilePicker();
  const p=curProf(),sv=loadSave();
  const lv=LEVELS.map((L,i)=>{const st=starsOf(i),open=i==0||starsOf(i-1)>0;
-  return `<button class="lv sm${open?'':' lock'}" data-l="${i}">${open?'':'🔒 '}${i+1}. ${L.n}<small>${st?'★'.repeat(st)+'☆'.repeat(3-st):'genees '+L.g.cure}</small></button>`}).join('');
+  const tag=(L.xmas?'🎄':'')+(L.quake?'🌋':'')+(L.mice>1?'🐭':'')+(L.vip?'🎩':'')+(L.days?'⏰':'');return `<button class="lv sm${open?'':' lock'}" data-l="${i}">${open?'':'🔒 '}${i+1}. ${L.n}${tag?' '+tag:''}<small>${st?'★'.repeat(st)+'☆'.repeat(3-st):'genees '+L.g.cure}</small></button>`}).join('');
  $('card').innerHTML=`<h1>${CFG.title}</h1>
  <div class="row"><button class="chip" id="mProf">${p.av} ${esc(p.name)} · <u>wissel</u></button></div>
  ${sv?`<div class="row"><button class="big" id="mCont">▶ Gaan voort<small style="display:block;font-size:13px;font-weight:500">Vlak ${sv.li+1}: ${LEVELS[sv.li].n} · dag ${(sv.day||0)+1}</small></button></div>`:''}
  <div class="row"><button class="tg${easy?' on':''}" id="dE">😊 Maklik</button><button class="tg${easy?'':' on'}" id="dN">😤 Normaal</button></div>
  <h2>Kies 'n vlak</h2><div class="row lvs">${lv}</div>
- <div class="row"><button class="tg" id="mTro">🏆 Trofeë (${Object.keys(PD.troph).length}/${Object.keys(TROPH).length})</button><button class="tg" id="mHow">❓ Hoe speel</button><button class="tg${SET.music?' on':''}" id="mMus">🎵 Musiek</button><button class="tg${SET.voice?' on':''}" id="mVoi">🗣️ Stem</button></div>`;
+ <div class="row"><button class="tg" id="mTro">🏆 Trofeë (${Object.keys(PD.troph).length}/${Object.keys(TROPH).length})</button><button class="tg" id="mHow">❓ Hoe speel</button><button class="tg${SET.music?' on':''}" id="mMus">🎵 Musiek</button><button class="tg${SET.voice?' on':''}" id="mVoi">🗣️ Stem</button><button class="tg${xmasOn()?' on':''}" id="mXm">🎄 Kersfees</button></div>`;
  $('ov').style.display='flex';running=false;placePanel();tutUpdate();
  $('mProf').onclick=profilePicker;if(sv)$('mCont').onclick=()=>{audio();continueGame()};
  $('dE').onclick=()=>{easy=true;menu()};$('dN').onclick=()=>{easy=false;menu()};
  $('mTro').onclick=trophies;$('mHow').onclick=howTo;
+ $('mXm').onclick=()=>{audio();SET.xmas=!xmasOn();store.set('eina-settings',SET);if(G)G.dirty=true;buildBar();menu()};
  $('mMus').onclick=()=>{audio();SET.music=!SET.music;store.set('eina-settings',SET);menu()};
  $('mVoi').onclick=()=>{audio();SET.voice=!SET.voice;store.set('eina-settings',SET);if(SET.voice){const r0=running;running=true;lastSpeak=0;speak('Hello! I am the hospital announcer.');running=r0;}menu()};
  for(const b of $('card').querySelectorAll('.lv[data-l]'))b.onclick=()=>{audio();const li=+b.dataset.l;if(sv&&!confirmNew(li))return;go(li)};
@@ -261,6 +278,8 @@ function howTo(){
  <li>Die 🧑‍🔧 instandhouer maak masjiene reg en vee die vloer. Sit 🚽 toilette, 🪑 banke en 🪴 plante neer.</li>
  <li>Tik op 'n dokter om hom aan 'n kamer vas te pen 📌. Die borreltjie by 'n pasiënt wys waarheen hy volgende gaan. Wag pasiënte te lank, word hulle te siek en word 🚑 oorgeplaas.</li>
  <li>🚨 Noodgevalle: genees hulle betyds vir 'n bonus. ❄️ In die winter kom griep: 🦠 besmette pasiënte gloei groen, en 👩‍⚕️ verpleegsters ent hulle in 💉.</li>
+ <li>🎩 <b>VIP-besoeke</b>: hou die vloer skoon, masjiene heel en toue kort vir 'n bonus. 🌋 <b>Aardbewings</b> beskadig masjiene. 🐭 <b>Muise</b>: tik op hulle! ⏰ Sommige vlakke het 'n dag-limiet.</li>
+ <li>🎄 <b>Kersfees</b>: sit Kersbome neer, tik op 🎁 geskenke, en wag vir Kersvader se besoek. Skakel dit aan of af in die kieslys.</li>
  <li>Die spel stoor homself. Elke speler het sy eie sterre en 🏆 trofeë.</li></ul>`,[['Terug',menu]]);
 }
 function trophies(){
@@ -286,7 +305,7 @@ function newProfile(){
    const id=Date.now();PROFS.list.push({id,name:n,av});PROFS.cur=id;saveProfs();PD={prog:{},stats:{},troph:{},tutDone:false};saveProf();menu();}]].concat(PROFS.list.length?[['Terug',profilePicker]]:[]));
  for(const b of $('card').querySelectorAll('.av'))b.onclick=()=>{av=b.dataset.a;for(const x of $('card').querySelectorAll('.av'))x.classList.toggle('sel',x===b)};
 }
-function results(win,st){
+function results(win,st,why){
  const hs2=[...G.hist,{d:G.day+1,m:G.money,c:G.cured,r:G.rep,cd:G.curedDay}],n=hs2.length;
  const Wd=CFG.mini?300:520,Hd=CFG.mini?120:150,mn=Math.min(0,...hs2.map(h=>h.m)),mx=Math.max(1,...hs2.map(h=>h.m)),cdM=Math.max(1,...hs2.map(h=>h.cd));
  const X=i=>n<2?Wd/2:10+i*(Wd-20)/(n-1),Ym=v=>Hd-12-(v-mn)/(mx-mn)*(Hd-30),Yr=v=>Hd-12-v/100*(Hd-30);
@@ -296,10 +315,11 @@ function results(win,st){
  const best=hs2.reduce((a,b)=>b.cd>a.cd?b:a,hs2[0]);
  const svg=`<svg viewBox="0 0 ${Wd} ${Hd}" style="width:100%;max-width:${Wd}px;background:#fff;border-radius:12px">${bars}${line(h=>Ym(h.m),'#2a8a4a')}${line(h=>Yr(h.r),'#3a86ff')}<text x="10" y="14" font-size="11" fill="#2a8a4a" font-weight="700">💰 geld</text><text x="70" y="14" font-size="11" fill="#3a86ff" font-weight="700">⭐ reputasie</text><text x="150" y="14" font-size="11" fill="#c99a00" font-weight="700">▮ genees per dag</text></svg>`;
  const nx=G.li+1<LEVELS.length;
- const stats=`<p>✅ ${G.cured} genees · 😠 ${G.angry} kwaad weg · 🚑 ${G.st.trans} oorgeplaas<br>🚨 ${G.st.ems} noodgevalle gered · 🔧 ${G.st.fixed} reggemaak · 💉 ${G.st.vac} ingeënt · 💧 ${G.st.puddles} plasse</p>`;
+ const stats=`<p>✅ ${G.cured} genees · 😠 ${G.angry} kwaad weg · 🚑 ${G.st.trans} oorgeplaas<br>🚨 ${G.st.ems} noodgevalle gered · 🔧 ${G.st.fixed} reggemaak · 💉 ${G.st.vac} ingeënt · 💧 ${G.st.puddles} plasse${G.st.mice?' · 🐭 '+G.st.mice+' muise':''}${G.st.gifts?' · 🎁 '+G.st.gifts+' geskenke':''}${G.st.vipS?' · 🎩 VIP '+'⭐'.repeat(G.st.vipS):''}</p>`;
  const award2=best&&best.cd>0?`<p>🏅 <b>Beste dag:</b> dag ${best.d} met ${best.cd} pasiënte genees!</p>`:'';
  if(win)show(`<h1>Hospitaalheld!</h1><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>${svg}${award2}${stats}<p>${st==3?'Byna niemand was kwaad nie. Uitstekend!':'Minder kwaad en oorgeplaaste pasiënte = meer sterre.'}</p>`,
    [nx?['Volgende vlak',()=>go(G.li+1)]:null,['Speel weer',()=>go(G.li)],['Kieslys',menu]].filter(Boolean));
+ else if(why=='tyd')show(`<h1>⏰ Tyd is om!</h1>${svg}${stats}<p>Die doel moes voor dag ${G.L.days} bereik word. Probeer vinniger bou en meer personeel huur.</p>`,[['Probeer weer',()=>go(G.li)],['Kieslys',menu]]);
  else show(`<h1>Bankrot!</h1>${svg}${stats}<p>Die geld is op. Probeer minder personeel en bou eers die kamers wat jy regtig nodig het.</p>`,[['Probeer weer',()=>go(G.li)],['Kieslys',menu]]);
 }
 function fit(){

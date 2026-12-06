@@ -8,7 +8,7 @@ function newGame(li){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)tiles.push({wall:x==0||y==0||x==W-1||(y==H-1&&x!=EX),room:null,item:null});
  G={li,L,tiles,parts:[],dirty:true,rooms:[],items:[],pats:[],staff:[],litter:[],floats:[],money:L.money,time:0,cured:0,angry:0,rep:50,spawnT:4,week:0,nid:1,over:false,secT:0,
   avail:new Set(L.start),resQ:[...L.res],rp:0,em:null,emT:L.em?L.em[0]+R()*30:1e9,usedNames:new Set(),
-  st:{puddles:0,fixed:0,vac:0,ems:0,trans:0,maxLit:0},hist:[],day:0,curedDay:0,undo:[],epiLeft:L.epi||0,epi:null,
+  st:{puddles:0,fixed:0,vac:0,ems:0,trans:0,maxLit:0,mice:0,gifts:0,vipS:0},vipLeft:L.vip||0,vipT:55+R()*40,vipA:null,qT:L.quake?110+R()*60:1e9,shake:0,mice:[],gifts:[],giftT:25,hist:[],day:0,curedDay:0,undo:[],epiLeft:L.epi||0,epi:null,
   sOff:L.winter?8:0,season:-1,ann:{},tut:!!(L.tut&&PD&&!PD.tutDone),tutI:0};
  G.season=seasonIdx();
  tool=null;pend=null;drag=null;bigSel=false;
@@ -175,7 +175,7 @@ function gainXp(a,n){
 }
 function newPat(ail){
  const p={x:EX,y:H-1,path:[],spd:ail=='rubber'||ail=='slaap'?1.5:2.2,state:'new',ail,pat:100,hp:100,svc:null,need:'desk',bench:null,t:0,ph:R()*6,id:G.nid++,mood:0,dx:0,bl:R()*40,goal:null,em:false,inf:0,vac:false,say:null,dir:'u',slot:0};
- p.look=mkLook();p.look.ail=ail;G.pats.push(p);return p;
+ p.look=mkLook();p.look.ail=ail;if(xmasOn()&&R()<.5)p.look.santa=1;G.pats.push(p);return p;
 }
 function spawn(){
  const L=G.L;let pool=L.ail;
@@ -285,6 +285,7 @@ function tick(dt){
  if(hasItem('desk')&&G.pats.length<MAXP){G.spawnT-=dt;if(G.spawnT<=0){spawn();G.spawnT=(easy?1.15:1)*(CFG.mini?1.2:1)*(13-G.rep*.09)*(.7+R()*.6)*(seasonIdx()==2?.8:1);}}
  if(G.em){G.em.t-=dt;if(G.em.done>=G.em.need)endEm(true);else if(G.em.t<=0)endEm(false);}
  else if(G.L.em&&hasItem('desk')&&has('gp')){G.emT-=dt;if(G.emT<=0)startEm();}
+ events(dt);
  for(const r of G.rooms)if(r.bt>0){r.bt-=dt;if(R()<dt*12)G.parts.push({x:(r.x+R()*r.w)*T,y:(r.y+R()*r.h)*T,vx:(R()-.5)*20,vy:-20,g:0,life:.8,col:'rgba(180,160,130,.5)',sz:3,grow:5});if(r.bt<=0){r.bt=0;G.dirty=true;sfx('ding');fl(r.cx,r.cy,'Klaar gebou! 🎉','#fff');}}
  // dienste
  for(const s of allSvc()){
@@ -333,9 +334,9 @@ function tick(dt){
   if(!p.mood&&!p.em&&p.state!='inService'&&p.state!='toService'){p.hp-=dt*(easy?.11:.2);if(p.hp<=0){transfer(p);continue;}}
   if(['waiting','toWait','lost','toLost','emWalk'].includes(p.state)){
    const sit=p.bench&&p.state=='waiting'&&Math.round(p.x)==p.bench.x&&Math.round(p.y)==p.bench.y;
-   const plant=G.items.some(i=>i.type=='plant'&&Math.abs(i.x-p.x)+Math.abs(i.y-p.y)<=3);
+   const plant=G.items.some(i=>(i.type=='plant'||i.type=='tree')&&Math.abs(i.x-p.x)+Math.abs(i.y-p.y)<=3);
    if(!p.em){
-    p.pat-=dt*(easy?.55:1)*(sit?.6:1.15)*(plant?.75:1)*(1+lit*.05)*(cold?1.1:1);
+    p.pat-=dt*(easy?.55:1)*(sit?.6:1.15)*(plant?.75:1)*(1+lit*.05)*(cold?1.1:1)*(G.mice.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<1.6)?2:1);
     if(p.pat<=0){leaveAngry(p);continue;}
    }
    p.bl+=dt*.5;
@@ -349,7 +350,7 @@ function tick(dt){
    if(p.ail=='griep'&&R()<dt*.04)fl(p.x,p.y-.5,'Aaa-tsjoe!','#c8f0c8');
    if(p.state=='lost'){p.t-=dt;if(p.t<=0){p.t=1;const ok=p.need=='desk'?hasItem('desk'):has(p.need);if(ok)seek(p);}}
    if(!p.say&&talking<3&&R()<dt*.025){talking++;
-    const k=p.bl>80&&!toil.length?'toilet':p.hp<35?'sick':p.pat<35?'wait':lit>4&&R()<.5?'dirty':cold&&R()<.4?'cold':sit&&R()<.5?'bench':plant&&R()<.4?'plant':p.pat<60?'wait':null;
+    const nearM=G.mice.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<2),k=nearM?'mouse':xmasOn()&&R()<.2?'xmas':p.bl>80&&!toil.length?'toilet':p.hp<35?'sick':p.pat<35?'wait':lit>4&&R()<.5?'dirty':cold&&R()<.4?'cold':sit&&R()<.5?'bench':plant&&R()<.4?'plant':p.pat<60?'wait':null;
     if(k)sayP(p,pick(SAYS[k]));}
   }
  }
@@ -368,6 +369,9 @@ function tick(dt){
    if(pathTo(a,r.x+(R()*r.w|0),r.y+(R()*r.h|0))){a.state='toRest';a.restRoom=r;fl(a.x,a.y,'Koffietyd ☕','#fff');}
    continue;
   }
+  if(a.state=='toMouse'){const m=a.mouse;if(!m||!G.mice.includes(m)){a.mouse=null;a.state='idle';a.path=[];continue;}
+   if(Math.hypot(m.x-a.x,m.y-a.y)<.9){catchMouse(m,a);a.mouse=null;a.state='idle';a.path=[];continue;}
+   if(!a.path.length||R()<dt*2)pathTo(a,Math.round(m.x),Math.round(m.y));if(!a.path.length){m.tg=null;a.mouse=null;a.state='idle';continue;}}
   if(a.state=='toVac'){const p=a.vacT;if(!p||!G.pats.includes(p)||p.inf<=0||p.mood){a.vacT=null;if(p)p.vtg=null;a.state='idle';a.path=[];continue;}
    if(Math.hypot(p.x-a.x,p.y-a.y)<1.1){a.path=[];a.state='vac';a.t=1.2;continue;}
    if(!a.path.length||R()<dt*1.5)pathTo(a,Math.round(p.x),Math.round(p.y));if(!a.path.length){a.vacT=null;p.vtg=null;a.state='idle';continue;}}
@@ -386,6 +390,8 @@ function tick(dt){
    if(a.role=='handy'){
     const m=G.rooms.filter(r=>!r.fixer&&(r.broken||r.wear>=5)).sort((x,y)=>(y.broken-x.broken)||(y.wear-x.wear))[0];
     if(m&&pathTo(a,m.ss[0],m.ss[1])){m.fixer=a;a.fix=m;a.state='toFix';continue;}
+    const mm=G.mice.filter(m=>!m.tg).sort((x,y)=>Math.hypot(x.x-a.x,x.y-a.y)-Math.hypot(y.x-a.x,y.y-a.y))[0];
+    if(mm&&Math.hypot(mm.x-a.x,mm.y-a.y)<7){mm.tg=a;a.mouse=mm;a.state='toMouse';pathTo(a,Math.round(mm.x),Math.round(mm.y));continue;}
     let best=null,bd=1e9;for(const l of G.litter)if(!l.tg){const d=Math.abs(l.x-a.x)+Math.abs(l.y-a.y);if(d<bd){bd=d;best=l;}}
     if(best&&pathTo(a,best.x,best.y)){best.tg=a;a.lit=best;a.state='toLit';continue;}
    }
@@ -405,10 +411,11 @@ function tick(dt){
 function check(){
  const g=G.L.g;
  if(G.money>=50000)award('ryk');
+ if(G.L.days&&G.day+1>G.L.days&&!(G.cured>=g.cure&&G.rep>=g.rep&&G.money>=g.cash)){G.over=true;clearSave();sfx('angry');results(false,0,'tyd');return;}
  if(G.cured>=g.cure&&G.rep>=g.rep&&G.money>=g.cash&&!G.em){
   G.over=true;const bad=G.angry+G.st.trans,st=bad<=3?3:bad<=8?2:1,k=G.li+(easy?'m':'n');
   if(PD){PD.prog[k]=Math.max(PD.prog[k]||0,st);if(G.L.tut)PD.tutDone=true;}
-  if(st==3)award('sterre');if(G.st.puddles==0)award('loodgieter');if(G.st.maxLit<=3)award('skoon');if(G.li==LEVELS.length-1)award('kampioen');
+  if(st==3)award('sterre');if(G.st.puddles==0)award('loodgieter');if(G.st.maxLit<=3)award('skoon');if(G.li==LEVELS.length-1)award('kampioen');if(G.L.xmas)award('kersfees');if(G.L.quake)award('aardbewing');
   clearSave();saveProf();sfx('win');results(true,st);
  }else if(G.money<-3000){G.over=true;clearSave();sfx('angry');results(false,0);}
 }
@@ -418,7 +425,7 @@ function snapshot(){
  if(!G||G.over)return null;
  const ri=r=>G.rooms.indexOf(r);
  return{v:3,li:G.li,easy,money:G.money,time:G.time,cured:G.cured,angry:G.angry,rep:G.rep,week:G.week,avail:[...G.avail],resQ:G.resQ,rp:G.rp,emT:G.emT,
-  st:G.st,hist:G.hist,day:G.day,curedDay:G.curedDay,epiLeft:G.epiLeft,sOff:G.sOff,usedNames:[...G.usedNames],nid:G.nid,tut:G.tut,
+  st:G.st,hist:G.hist,day:G.day,curedDay:G.curedDay,epiLeft:G.epiLeft,sOff:G.sOff,vipLeft:G.vipLeft,vipT:G.vipT,qT:G.qT,usedNames:[...G.usedNames],nid:G.nid,tut:G.tut,
   rooms:G.rooms.map(r=>({type:r.type,cx:r.cx,cy:r.cy,d:r.d,big:r.big,wear:r.wear,broken:r.broken})),
   items:G.items.map(i=>({type:i.type,x:i.x,y:i.y})),
   staff:G.staff.map(a=>({role:a.role,name:a.name,sk:a.sk,wage:a.wage,look:a.look,e:a.e,hap:a.hap,xp:a.xp,ask:a.ask,x:a.x,y:a.y,pin:a.pin?ri(a.pin):-1})),
@@ -433,6 +440,7 @@ function restore(s){
  easy=s.easy;newGame(s.li);
  Object.assign(G,{money:s.money,time:s.time,cured:s.cured,angry:s.angry,rep:s.rep,week:s.week,avail:new Set(s.avail),resQ:s.resQ,rp:s.rp,emT:s.emT,
   st:s.st,hist:s.hist,day:s.day,curedDay:s.curedDay,epiLeft:s.epiLeft,sOff:s.sOff,usedNames:new Set(s.usedNames),tut:s.tut&&G.tut});
+ if(s.vipLeft!=null){G.vipLeft=s.vipLeft;G.vipT=s.vipT;G.qT=s.qT;}G.st=Object.assign({mice:0,gifts:0,vipS:0},G.st);
  G.season=seasonIdx();
  for(const q of s.rooms){const r=geom(q.type,q.cx,q.cy,q.d,q.big);if(addRoom(r)){r.wear=q.wear;r.broken=q.broken;}}
  for(const q of s.items)addItem(q.type,q.x,q.y);
@@ -440,4 +448,76 @@ function restore(s){
  for(const q of s.pats){const p=newPat(q.ail);Object.assign(p,{look:q.look,x:Math.round(q.x),y:Math.round(q.y),need:q.need,dx:q.dx,pat:q.pat,hp:q.hp,bl:q.bl});seek(p);}
  for(const l of s.litter)G.litter.push({x:l.x,y:l.y,e:l.e,tg:null});
  G.nid=Math.max(G.nid,s.nid||0);G.dirty=true;
+}
+
+/* ---------- uitdagings: VIP, aardbewing, muise, geskenke ---------- */
+function events(dt){
+ const L=G.L;
+ // VIP
+ if(G.vipLeft>0&&!G.vipA&&hasItem('desk')&&G.rooms.length>=2){G.vipT-=dt;if(G.vipT<=0)startVip();}
+ if(G.vipA)vipStep(dt);
+ // aardbewing
+ if(L.quake&&hasItem('desk')){G.qT-=dt;if(G.qT<=0)quake();}
+ if(G.shake>0)G.shake-=dt;
+ // muise
+ const rate=(L.mice||0)*.012+(G.li>=5&&G.litter.length>=4?.015:0);
+ if(G.mice.length<4&&rate&&R()<dt*rate){const src=G.litter.length?pick(G.litter):{x:1+R()*(W-2)|0,y:1+R()*(H-3)|0},sp=randNear(src.x,src.y,2);
+  if(sp){G.mice.push({x:sp[0],y:sp[1],path:[],spd:3.2,life:35,ph:R()*6,dir:'r',tg:null});if(!G.ann.m1){G.ann.m1=1;toast('🐭 Daar is muise! Tik op hulle om hulle te vang.');}}}
+ for(const m of [...G.mice]){m.life-=dt;if(m.life<=0){if(m.tg){m.tg.mouse=null;m.tg.state='idle';}G.mice.splice(G.mice.indexOf(m),1);continue;}
+  if(m.path.length)move(m,dt);else{const sp=randNear(Math.round(m.x),Math.round(m.y),4);if(sp)pathTo(m,sp[0],sp[1]);}}
+ if(G.mice.length)G.rep=Math.max(0,G.rep-dt*.02*G.mice.length);
+ // geskenke
+ if(xmasOn()&&hasItem('desk')){G.giftT-=dt;if(G.giftT<=0){G.giftT=30+R()*35;if(G.gifts.length<2){const sp=randNear(W>>1,H>>1,Math.max(W,H)>>1);if(sp)G.gifts.push({x:sp[0],y:sp[1],life:45,c:pick(['#e8463a','#2a9d8f','#3a86ff','#9b5de5','#ffb703'])});}}}
+ for(const g of [...G.gifts]){g.life-=dt;if(g.life<=0)G.gifts.splice(G.gifts.indexOf(g),1);}
+}
+function catchMouse(m,by){
+ G.mice.splice(G.mice.indexOf(m),1);G.money+=50;G.st.mice++;fl(m.x,m.y,'🐭 Gevang! +R50','#fff');sfx('pop');burst(m.x,m.y,6,['#ffd166','#fff']);
+ if(PD){PD.stats.mice=(PD.stats.mice||0)+1;if(PD.stats.mice>=20)award('muisvanger');}
+}
+function openGift(g){
+ G.gifts.splice(G.gifts.indexOf(g),1);const r=R();let msg;
+ if(r<.5){const v=300+Math.round(R()*9)*100;G.money+=v;msg='💰 R'+fmt(v)+'!';}
+ else if(r<.75){G.rep=Math.min(100,G.rep+5);msg='⭐ +5 reputasie!';}
+ else if(r<.9){for(const a of G.staff){a.e=100;a.hap=Math.min(100,a.hap+20);}msg='☕ Almal se energie is vol!';}
+ else{G.money+=2000;msg='🎉 Groot geskenk: R2 000!';}
+ fl(g.x,g.y,msg,'#ffd166');toast('🎁 Geskenk: '+msg);sfx('win');burst(g.x,g.y,20,['#e8463a','#2a9d8f','#ffd166','#fff']);
+ G.st.gifts++;if(PD){PD.stats.gifts=(PD.stats.gifts||0)+1;if(PD.stats.gifts>=10)award('geskenke');}
+}
+function quake(){
+ G.qT=140+R()*100;G.shake=3.5;
+ for(const r of G.rooms)if(ROOMS[r.type].m){r.wear+=3+(R()*4|0);if(r.wear>=10&&!r.broken){r.broken=true;}}
+ for(let i=0;i<3;i++){const sp=randNear(R()*W|0,R()*H|0,3);if(sp&&!G.litter.some(l=>l.x==sp[0]&&l.y==sp[1]))G.litter.push({x:sp[0],y:sp[1],e:pick(JUNK),tg:null});}
+ for(const p of G.pats)if(!p.mood&&R()<.4)sayP(p,'Die grond skud!',2);
+ toast('🌋 Aardbewing! Masjiene het skade gekry. Die Instandhouer moet gaan kyk.');sfx('alarm');announce('quake','Earthquake! Everybody stay calm!',5);
+}
+function startVip(){
+ const outs=G.rooms.filter(r=>!(r.bt>0)).map(r=>r.out).sort(()=>R()-.5).slice(0,4),desk=G.items.find(i=>i.type=='desk');
+ const santa=xmasOn();
+ G.vipA={x:EX,y:H-1,path:[],spd:1.7,targets:[...(desk?[desk.ps]:[]),...outs],t:0,state:'walk',ph:R()*6,dir:'u',mv:0,
+  look:{skin:pick(SKIN),hair:'#9e9e9e',hs:0,role:santa?'santa':'vip',kid:false},sc:{n:0,lit:0,brk:0,q:0},santa};
+ toast(santa?'🎅 Kersvader besoek die hospitaal! Hou alles skoon en vinnig.':'🎩 \'n Belangrike besoeker (VIP) inspekteer die hospitaal! Hou dit skoon en hou die toue kort.');
+ sfx('chime');announce('vip',santa?'Ho ho ho! Santa Claus is visiting the hospital!':'Attention please, a VIP is visiting the hospital!',5);
+}
+function vipStep(dt){
+ const v=G.vipA;v.mv=0;
+ if(v.path.length){move(v,dt);return;}
+ if(v.state=='look'){v.t-=dt;if(v.t>0)return;v.state='walk';}
+ if(v.state=='walk'){
+  if(v.arrived){v.arrived=0;v.sc.n++;v.sc.lit+=G.litter.length;v.sc.brk+=G.rooms.filter(r=>r.broken).length;
+   const qs=allSvc().map(s=>s.q.length);v.sc.q+=qs.length?Math.max(...qs):0;v.state='look';v.t=2.5;
+   fl(v.x,v.y,pick(v.santa?['Ho-ho-ho!','Mooi so!','Hmm...']:['Hmm...','Interessant...','📋 Nota']),'#ffd166');return;}
+  const t=v.targets.shift();if(t){if(pathTo(v,t[0],t[1]))v.arrived=1;return;}
+  v.state='leave';pathTo(v,EX,H-1);return;}
+ if(v.state=='leave')finishVip();
+}
+function finishVip(){
+ const v=G.vipA,n=Math.max(1,v.sc.n);let st=3;
+ if(v.sc.lit/n>4)st--;if(v.sc.lit/n>9)st--;if(v.sc.brk>0)st--;if(v.sc.q/n>5)st--;
+ if(G.items.filter(i=>i.type=='plant'||i.type=='tree').length>=3)st++;if(G.rep>=70)st++;if(v.sc.lit==0)st++;
+ st=Math.max(1,Math.min(5,st));const cash=(st-3)*1500;G.money+=cash;G.rep=Math.max(0,Math.min(100,G.rep+(st-3)*4));G.st.vipS=Math.max(G.st.vipS,st);
+ G.vipA=null;G.vipLeft--;G.vipT=120+R()*80;
+ const who=v.santa?'🎅 Kersvader':'🎩 Die VIP';
+ toast(who+' gee jou hospitaal '+'⭐'.repeat(st)+(cash>0?' en R'+fmt(cash)+' bonus!':cash<0?'. Boete: R'+fmt(-cash):'.'));sfx(st>=3?'win':'angry');
+ if(v.santa&&st>=3){G.giftT=0;G.gifts.length<2&&G.gifts.push({x:EX,y:H-3,life:45,c:'#e8463a'});}
+ if(st>=5)award('vip');
 }
